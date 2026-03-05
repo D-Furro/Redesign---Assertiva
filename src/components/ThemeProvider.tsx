@@ -10,7 +10,7 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-    theme: 'light',
+    theme: 'dark',
     toggleTheme: () => { },
 });
 
@@ -19,7 +19,7 @@ export function useTheme() {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-    const [theme, setTheme] = useState<Theme>('light');
+    const [theme, setTheme] = useState<Theme>('dark');
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
@@ -33,7 +33,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setTheme(stored);
             document.documentElement.setAttribute('data-theme', stored);
-        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        } else {
+            // Default to dark theme
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setTheme('dark');
             document.documentElement.setAttribute('data-theme', 'dark');

@@ -1,25 +1,45 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useTheme } from './ThemeProvider';
 
 const NAV_LINKS = [
     { label: 'Início', href: '#inicio' },
-    { label: 'Segmento', href: '#segmento' },
-    { label: 'Serviços', href: '#servicos' },
-    { label: 'Diferenciais', href: '#diferenciais' },
+    { label: 'Segmentos', href: '#segmentos' },
+    { label: 'Serviços', href: '#solucoes' },
+    { label: 'Tecnologia', href: '#digital' },
     { label: 'Contato', href: '#contato' },
 ];
 
 export function Navbar() {
-    const { theme, toggleTheme } = useTheme();
     const [scrolled, setScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [activeSection, setActiveSection] = useState('inicio');
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 20);
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    // Track active section via IntersectionObserver
+    useEffect(() => {
+        const sectionIds = NAV_LINKS.map((l) => l.href.replace('#', ''));
+        const observers: IntersectionObserver[] = [];
+
+        sectionIds.forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const obs = new IntersectionObserver(
+                ([entry]) => {
+                    if (entry.isIntersecting) setActiveSection(id);
+                },
+                { threshold: 0.3, rootMargin: '-60px 0px -40% 0px' }
+            );
+            obs.observe(el);
+            observers.push(obs);
+        });
+
+        return () => observers.forEach((o) => o.disconnect());
     }, []);
 
     const handleNavClick = () => setMobileOpen(false);
@@ -29,40 +49,38 @@ export function Navbar() {
             <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
                 <div className="container">
                     <a href="#inicio" aria-label="Assertiva - Início">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                            src="/logo.png"
-                            alt="Assertiva Recuperação de Crédito"
+                            src="/logos/logo-assertiva.png"
+                            alt="Assertiva Multicanalidade"
                             className="nav-logo"
+                            style={{ filter: 'none', height: 56, width: 'auto' }}
                         />
                     </a>
 
                     <ul className="nav-links">
-                        {NAV_LINKS.map((link) => (
-                            <li key={link.href}>
-                                <a href={link.href} className="nav-link">
-                                    {link.label}
-                                </a>
-                            </li>
-                        ))}
+                        {NAV_LINKS.map((link) => {
+                            const sectionId = link.href.replace('#', '');
+                            const isActive = activeSection === sectionId;
+                            return (
+                                <li key={link.href}>
+                                    <a
+                                        href={link.href}
+                                        className={`nav-link ${isActive ? 'active' : ''}`}
+                                    >
+                                        {link.label}
+                                        {isActive && <span className="nav-link-dot" />}
+                                    </a>
+                                </li>
+                            );
+                        })}
                     </ul>
 
                     <div className="nav-actions">
-                        <button
-                            className="theme-toggle"
-                            onClick={toggleTheme}
-                            aria-label={`Mudar para modo ${theme === 'light' ? 'escuro' : 'claro'}`}
-                        >
-                            {theme === 'light' ? '🌙' : '☀️'}
-                        </button>
-
                         <a
                             href="https://wa.me/5527981282337"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn btn-primary"
-                            style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'none' }}
-                            id="nav-cta-desktop"
+                            className="btn btn-nav-cta"
                         >
                             Fale Conosco
                         </a>
@@ -86,7 +104,7 @@ export function Navbar() {
                     <a
                         key={link.href}
                         href={link.href}
-                        className="nav-link"
+                        className="nav-link mobile-nav-link"
                         onClick={handleNavClick}
                     >
                         {link.label}
@@ -98,6 +116,7 @@ export function Navbar() {
                     rel="noopener noreferrer"
                     className="btn btn-whatsapp btn-lg"
                     style={{ marginTop: '16px' }}
+                    onClick={handleNavClick}
                 >
                     📱 WhatsApp
                 </a>
